@@ -14,7 +14,10 @@ import kotlinx.coroutines.launch
 class QrViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repository = QrRepository(
-        SolicitudRepository(SolicitudDatabase.getDatabase(app).solicitudDao())
+        SolicitudRepository(
+            SolicitudDatabase.getDatabase(app).solicitudDao(),
+            SolicitudDatabase.getDatabase(app).historialDao()
+        )
     )
 
     private val _qrResult = MutableLiveData<QrResult?>()

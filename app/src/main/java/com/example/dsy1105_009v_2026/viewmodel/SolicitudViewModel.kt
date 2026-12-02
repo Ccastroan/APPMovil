@@ -4,12 +4,13 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.dsy1105_009v_2026.data.SolicitudDatabase
+import com.example.dsy1105_009v_2026.model.CatalogoUiState
 import com.example.dsy1105_009v_2026.model.Categoria
 import com.example.dsy1105_009v_2026.model.SolicitudEntity
 import com.example.dsy1105_009v_2026.model.SolicitudErrores
 import com.example.dsy1105_009v_2026.model.SolicitudUiState
+import com.example.dsy1105_009v_2026.repository.ServicioRepository
 import com.example.dsy1105_009v_2026.repository.SolicitudRepository
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -17,7 +18,8 @@ import kotlinx.coroutines.launch
 
 class SolicitudViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = SolicitudRepository(
-        SolicitudDatabase.getDatabase(app).solicitudDao()
+        SolicitudDatabase.getDatabase(app).solicitudDao(),
+        SolicitudDatabase.getDatabase(app).historialDao()
     )
 
     // Estado interno mutable
@@ -25,6 +27,35 @@ class SolicitudViewModel(app: Application) : AndroidViewModel(app) {
 
     // Estado expuesto para el UI
     val estado: StateFlow<SolicitudUiState> = _estado
+
+    private val servicioRepo = ServicioRepository()
+
+    private val _catalogo = MutableStateFlow(CatalogoUiState())
+    val catalogo: StateFlow<CatalogoUiState> = _catalogo
+
+    init {
+        cargarCatalogo()
+    }
+
+    fun cargarCatalogo() {
+        viewModelScope.launch {
+            _catalogo.update { it.copy(cargando = true) }
+            val desdeApi = try {
+                servicioRepo.desdeApi()
+            } catch (e: Exception) {
+                null
+            }
+            _catalogo.value = if (desdeApi != null) {
+                CatalogoUiState(servicios = desdeApi, cargando = false, desdeApi = true)
+            } else {
+                CatalogoUiState(
+                    servicios = ServicioRepository.serviciosLocales,
+                    cargando = false,
+                    desdeApi = false
+                )
+            }
+        }
+    }
 
     // Actualiza el campo título y limpia el error
     fun onTituloChange(valor: String) {
@@ -150,8 +181,4 @@ class SolicitudViewModel(app: Application) : AndroidViewModel(app) {
     fun limpiarFormulario() {
         _estado.update { SolicitudUiState() }
     }
-
-    // Lista de solicitudes de un cliente ,se actualiza sola cuando cambia Room,
-    fun solicitudesDe(cliente: String): Flow<List<SolicitudEntity>> =
-        repo.observarPorCliente(cliente)
 }

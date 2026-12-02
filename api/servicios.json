@@ -1,0 +1,10 @@
+[
+  { "id": 1, "nombre": "Mantenimiento web", "categoria": "Web", "descripcion": "Actualización de sitios" },
+  { "id": 2, "nombre": "Soporte de correo", "categoria": "Soporte", "descripcion": "Configuración de correo" },
+  { "id": 3, "nombre": "Hosting", "categoria": "Infraestructura", "descripcion": "Alojamiento web" },
+  { "id": 4, "nombre": "Desarrollo de sitio web", "categoria": "Web", "descripcion": "Creación de sitios corporativos" },
+  { "id": 5, "nombre": "Dominio", "categoria": "Infraestructura", "descripcion": "Registro y renovación de dominios" },
+  { "id": 6, "nombre": "Certificado SSL", "categoria": "Seguridad", "descripcion": "Instalación de certificados HTTPS" },
+  { "id": 7, "nombre": "Marketing digital", "categoria": "Marketing", "descripcion": "Campañas y redes sociales" },
+  { "id": 8, "nombre": "Soporte de equipos", "categoria": "Soporte", "descripcion": "Diagnóstico de equipos y acceso" }
+]

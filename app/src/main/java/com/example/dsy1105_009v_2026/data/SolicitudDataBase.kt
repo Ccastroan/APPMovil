@@ -4,12 +4,22 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import com.example.dsy1105_009v_2026.model.HistorialEntity
 import com.example.dsy1105_009v_2026.model.SolicitudEntity
+import com.example.dsy1105_009v_2026.model.UsuarioEntity
 
-@Database(entities = [SolicitudEntity::class], version = 1, exportSchema = false)
+@Database(
+    entities = [SolicitudEntity::class, HistorialEntity::class, UsuarioEntity::class],
+    version = 2,
+    exportSchema = false
+)
 abstract class SolicitudDatabase : RoomDatabase() {
 
     abstract fun solicitudDao(): SolicitudDao
+
+    abstract fun historialDao(): HistorialDao
+
+    abstract fun usuarioDao(): UsuarioDao
 
     companion object {
         @Volatile

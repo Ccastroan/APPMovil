@@ -57,6 +57,7 @@ fun NuevaSolicitudScreen(
     viewModel: SolicitudViewModel
 ) {
     val estado by viewModel.estado.collectAsState()
+    val catalogo by viewModel.catalogo.collectAsState()
 
     val context = LocalContext.current
 
@@ -212,6 +213,24 @@ fun NuevaSolicitudScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             )
+
+            Text(
+                text = when {
+                    catalogo.cargando -> "Cargando catálogo de servicios..."
+                    catalogo.desdeApi -> "Catálogo de servicios (API REST)"
+                    else -> "Catálogo de servicios (local, sin conexión)"
+                },
+                style = MaterialTheme.typography.labelLarge
+            )
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(catalogo.servicios, key = { it.id }) { servicio ->
+                    FilterChip(
+                        selected = estado.servicio == servicio.nombre,
+                        onClick = { viewModel.onServicioChange(servicio.nombre) },
+                        label = { Text(servicio.nombre) }
+                    )
+                }
+            }
 
             // Botón: enviar (primero valida, después guarda para navegar)
             Button(
