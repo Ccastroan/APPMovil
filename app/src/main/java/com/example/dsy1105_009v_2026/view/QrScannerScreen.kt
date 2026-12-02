@@ -230,6 +230,16 @@ fun QrScannerScreen(
                     )
                 }
 
+                if (solicitud != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Button(
+                        onClick = { navController.navigate("detalle/${solicitud.id}/CLIENTE/$username") },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Ver detalle e historial")
+                    }
+                }
+
                 Spacer(Modifier.height(16.dp))
                 Button(
                     onClick = {

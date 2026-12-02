@@ -30,3 +30,9 @@ enum class EstadoSolicitud(val etiqueta: String) {
     CERRADA("Cerrada"),
     CANCELADA("Cancelada")
 }
+
+enum class Rol(val etiqueta: String) {
+    CLIENTE("Cliente"),
+    ADMIN("Administrador"),
+    TECNICO("Técnico")
+}

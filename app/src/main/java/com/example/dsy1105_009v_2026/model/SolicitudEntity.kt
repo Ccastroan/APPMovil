@@ -19,4 +19,19 @@ data class SolicitudEntity(
 ) {
     // "SOL-0001": se calcula
     val codigo: String get() = "SOL-" + id.toString().padStart(4, '0')
+
+    val atrasada: Boolean
+        get() = estado in estadosAbiertos &&
+                System.currentTimeMillis() - actualizadaEn > HORAS_LIMITE * 60 * 60 * 1000L
+
+    companion object {
+        const val HORAS_LIMITE = 24
+        val estadosAbiertos = setOf(
+            EstadoSolicitud.RECIBIDA,
+            EstadoSolicitud.EN_REVISION,
+            EstadoSolicitud.PENDIENTE_INFORMACION,
+            EstadoSolicitud.ASIGNADA,
+            EstadoSolicitud.EN_PROCESO
+        )
+    }
 }

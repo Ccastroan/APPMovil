@@ -6,11 +6,21 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.platform.LocalContext
+import com.example.dsy1105_009v_2026.model.Rol
+import com.example.dsy1105_009v_2026.util.WhatsApp
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -36,6 +46,7 @@ fun ResumenSolicitudScreen(
 ) {
     val estado by viewModel.estado.collectAsState()
     val solicitud = estado.ultimaSolicitud
+    val context = LocalContext.current
 
     // Al abrir la pantalla pasa a true y dispara la animación de entrada
     var visible by remember { mutableStateOf(false) }
@@ -80,13 +91,25 @@ fun ResumenSolicitudScreen(
                 }
             }
 
+            if (solicitud != null) {
+                OutlinedButton(
+                    onClick = { WhatsApp.compartir(context, solicitud) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.Share, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Compartir por WhatsApp")
+                }
+            }
+
             Button(
                 onClick = {
-                    navController.navigate("solicitudes/$username") {
-                        popUpTo("solicitudes/{username}") { inclusive = true }
+                    navController.navigate("solicitudes/${Rol.CLIENTE.name}/$username") {
+                        popUpTo("solicitudes/{rol}/{username}") { inclusive = true }
                         launchSingleTop = true
                     }
-                }
+                },
+                modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Ver mis solicitudes")
             }
