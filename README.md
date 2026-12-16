@@ -2,7 +2,7 @@
 
 App Android para DSY1105 (Duoc UC). La idea es que una pequeña empresa de servicios informáticos deje de recibir las solicitudes por WhatsApp y pueda registrarlas, asignarlas a un técnico y seguirlas con un código único y un historial de todo lo que pasó.
 
-Partió en la Evaluación Parcial 2 con el flujo del cliente y en la Parcial 3 le agregamos los perfiles de administrador y técnico, el historial y el consumo de una API REST.
+Partió en la Evaluación Parcial 2 con el flujo del cliente, en la Parcial 3 le agregamos los perfiles de administrador y técnico, el historial y el consumo de una API REST, y para la EFT sumamos pruebas unitarias y el APK firmado.
 
 ## Integrantes
 
@@ -17,6 +17,7 @@ Partió en la Evaluación Parcial 2 con el flujo del cliente y en la Parcial 3 l
 - Navigation Compose
 - Retrofit + Gson (API REST)
 - CameraX y ML Kit (lector de QR)
+- JUnit, MockK y kotlinx-coroutines-test (pruebas unitarias)
 
 ## Perfiles
 
@@ -29,7 +30,8 @@ Hay tres perfiles y cada uno ve solo lo que le corresponde:
 ## Qué hace nuestra app
 
 - Inicio de sesión con usuarios guardados en Room; según el rol entra a una vista distinta.
-- Formulario para crear una solicitud (título, descripción, categoría y servicio). Cada campo se valida y muestra su error con un ícono. Las validaciones están en el ViewModel, separadas de la pantalla.
+- Formulario para crear una solicitud (título, edad, descripción, categoría y servicio). Cada campo se valida y muestra su error. Las validaciones están en el ViewModel, separadas de la pantalla.
+- La edad debe ser un número entre 18 y 99.
 - El servicio se puede elegir desde un catálogo que llega desde una API REST. Si no hay internet se usa una lista local, así que la app funciona igual.
 - Cada solicitud recibe un código de seguimiento (SOL-0001, SOL-0002, etc.).
 - Estados: Recibida, En revisión, Pendiente de información, Asignada, En proceso, Resuelta, Cerrada y Cancelada.
@@ -45,13 +47,36 @@ Hay tres perfiles y cada uno ve solo lo que le corresponde:
 - Notificaciones: aviso local al enviar una solicitud y cada vez que cambia de estado (pide permiso en Android 13 o superior).
 - WhatsApp: abre WhatsApp con un mensaje ya escrito con el código, título, categoría y estado de la solicitud. No lee chats ni usa datos personales. Si WhatsApp no está instalado, abre wa.me en el navegador.
 
-## API REST
+## Endpoints
 
-El catálogo de servicios está en `api/servicios.json` dentro de este repositorio y la app lo pide con Retrofit desde:
+### API externa (consumida con Retrofit)
 
-```
-https://raw.githubusercontent.com/Ccastroan/APPMovil/main/api/servicios.json
-```
+| Método | URL | Uso |
+|---|---|---|
+| GET | `https://raw.githubusercontent.com/Ccastroan/APPMovil/main/api/servicios.json` | Catálogo de servicios para el formulario |
+
+- URL base en `data/remote/RetrofitInstance.kt`.
+- Endpoint declarado en `data/remote/ApiService.kt` (`@GET("api/servicios.json")`).
+- Si la llamada falla, el ViewModel captura la excepción y usa el catálogo local de `ServicioRepository`.
+
+### Microservicios propios
+
+No alcanzamos a desarrollar el backend con Spring Boot. Las solicitudes, el historial y los usuarios se guardan localmente con Room.
+
+## Pruebas unitarias
+
+Están en `app/src/test/java/com/example/dsy1105_009v_2026/`:
+
+- `SolicitudViewModelTest`: valida que el formulario vacío devuelva error y que uno completo sea válido. Se mockean Room y la API con MockK.
+- `SolicitudRepositoryTest`: valida que `guardar` devuelva la solicitud con su id y registre el historial, y que `asignar` deje la solicitud en estado Asignada con el técnico y la prioridad. Se mockean los DAO.
+
+Para ejecutarlas: clic derecho en la carpeta `com.example.dsy1105_009v_2026 (test)` > **Run 'Tests in...'**.
+
+## APK firmado
+
+- APK: `app/release/app-release.apk`
+- Keystore: `keystore/appmovil.jks` (alias `appmovil`)
+- Se generó desde **Build > Generate Signed App Bundle or APK > APK**, con variante **release**.
 
 ## Estructura del proyecto
 
@@ -66,6 +91,7 @@ app/src/main/java/com/example/dsy1105_009v_2026/
 ├── navigation/    Navegación entre pantallas
 ├── util/          Fechas, escáner QR, permiso de cámara, notificaciones y WhatsApp
 └── ui/theme/      Tema e inicio de sesión
+app/src/test/      Pruebas unitarias
 ```
 
 ## Cómo ejecutarlo
@@ -94,6 +120,4 @@ https://trello.com/invite/b/6ad856de7d5bd19c9cd6be1b/ATTI1b38f9fc37b504619896fea
 ## Lo que quedó para después
 
 - Adjuntar fotos o documentos como evidencia.
-- Un backend propio con Spring Boot.
-- Pruebas unitarias.
-- APK release firmado.
+- Un backend propio con microservicios Spring Boot.
