@@ -6,6 +6,7 @@ data class SolicitudUiState(
     val descripcion: String = "",
     val categoria: Categoria? = null,   // null = todavía no elige
     val servicio: String = "",
+    val edad: String = "",
     val guardando: Boolean = false,     // true mientras se guarda
     val errorGuardado: String? = null,  // mensaje si falló
     val errores: SolicitudErrores = SolicitudErrores(),
