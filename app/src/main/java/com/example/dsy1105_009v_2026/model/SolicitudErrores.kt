@@ -5,5 +5,6 @@ data class SolicitudErrores(
     val titulo: String? = null,
     val descripcion: String? = null,
     val categoria: String? = null,
-    val servicio: String? = null
+    val servicio: String? = null,
+    val edad: String? = null
 )

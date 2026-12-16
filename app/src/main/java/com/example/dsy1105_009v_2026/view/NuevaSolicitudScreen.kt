@@ -45,9 +45,11 @@ import com.example.dsy1105_009v_2026.util.Notificador
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.text.input.KeyboardType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,6 +129,20 @@ fun NuevaSolicitudScreen(
                         )
                     }
                 },
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            OutlinedTextField(
+                value = estado.edad,
+                onValueChange = viewModel::onEdadChange,
+                label = { Text("Edad") },
+                isError = estado.errores.edad != null,
+                supportingText = {
+                    estado.errores.edad?.let {
+                        Text(text = it, color = MaterialTheme.colorScheme.error)
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth()
             )
 
